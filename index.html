@@ -1,0 +1,189 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Monuuu, Will You Be My Valentine?</title>
+  <style>
+    :root{
+      --card-radius: 20px;
+    }
+    body{
+      font-family: system-ui, Arial, sans-serif;
+      background: radial-gradient(circle at top, #ffd1dc 0%, #fff 45%, #ffe4e9 100%);
+      min-height: 100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      margin:0;
+      overflow:hidden;
+    }
+    .card{
+      background:#ffffff;
+      padding:32px 28px;
+      border-radius:var(--card-radius);
+      box-shadow: 0 18px 55px rgba(0,0,0,.14);
+      width:min(470px, 92vw);
+      text-align:center;
+      position:relative;
+      animation: popIn .55s ease both;
+    }
+    @keyframes popIn{
+      from{ transform: translateY(14px) scale(.98); opacity:0; }
+      to{ transform: translateY(0) scale(1); opacity:1; }
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 12px;
+      border-radius:999px;
+      background:#fff0f5;
+      color:#b4003a;
+      font-weight:700;
+      font-size:14px;
+      margin-bottom:14px;
+      animation: floaty 2.8s ease-in-out infinite;
+    }
+    @keyframes floaty{
+      0%,100%{ transform: translateY(0); }
+      50%{ transform: translateY(-6px); }
+    }
+    h1{ margin:0 0 10px; }
+    p{ margin:0; color:#444; }
+    .buttons{
+      margin-top:22px;
+      display:flex;
+      gap:14px;
+      justify-content:center;
+      flex-wrap:wrap;
+    }
+    button{
+      border:0;
+      padding:12px 22px;
+      border-radius:14px;
+      font-size:16px;
+      cursor:pointer;
+      transition: transform .12s ease, filter .12s ease, box-shadow .12s ease;
+      box-shadow: 0 8px 18px rgba(0,0,0,.08);
+    }
+    button:hover{ filter: brightness(1.02); }
+    button:active{ transform: scale(.97); }
+    #yesBtn{ background:#ff4d6d; color:white; }
+    #noBtn{ background:#e9ecef; color:#333; }
+    .msg{
+      margin-top:20px;
+      padding:14px 12px;
+      border-radius:14px;
+      display:none;
+      font-weight:800;
+      line-height:1.35;
+      animation: slideFade .35s ease both;
+    }
+    @keyframes slideFade{
+      from{ transform: translateY(10px); opacity:0; }
+      to{ transform: translateY(0); opacity:1; }
+    }
+    .success{ background:#d1e7dd; color:#0f5132; border:1px solid #a3cfbb; }
+    .error{ background:#fff3cd; color:#7a5b00; border:1px solid #ffe69c; }
+
+    /* Confetti hearts */
+    .heart{
+      position:fixed;
+      top:-20px;
+      font-size:18px;
+      pointer-events:none;
+      animation: fall linear forwards;
+      opacity:.95;
+      filter: drop-shadow(0 6px 8px rgba(0,0,0,.12));
+    }
+    @keyframes fall{
+      to{
+        transform: translate(var(--dx), 110vh) rotate(var(--rot));
+        opacity: 0;
+      }
+    }
+
+    /* Tiny footer */
+    .tiny{
+      margin-top:10px;
+      font-size:12px;
+      color:#666;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">💗 Hey Monuuu</div>
+    <h1>Will you be my Valentine? 💖</h1>
+    <p>Choose wisely 😄</p>
+
+    <div class="buttons">
+      <button id="yesBtn">Yes 😍</button>
+      <button id="noBtn">No 😅</button>
+    </div>
+
+    <div id="message" class="msg"></div>
+    <div class="tiny">Made with 💞</div>
+  </div>
+
+  <script>
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const message = document.getElementById("message");
+
+    function showMsg(text, type){
+      message.textContent = text;
+      message.className = "msg " + type;
+      message.style.display = "block";
+    }
+
+    function spawnHearts(count = 70){
+      const hearts = ["💖","💘","💗","💓","💕","❤️"];
+      for(let i=0;i<count;i++){
+        const h = document.createElement("div");
+        h.className = "heart";
+        h.textContent = hearts[Math.floor(Math.random()*hearts.length)];
+        const startX = Math.random() * 100; // vw
+        const dx = (Math.random()*40 - 20) + "vw"; // drift
+        const rot = (Math.random()*720 - 360) + "deg";
+        const size = 14 + Math.random()*18; // px
+        const dur = 2.2 + Math.random()*2.2; // sec
+        const delay = Math.random()*0.4; // sec
+
+        h.style.left = startX + "vw";
+        h.style.fontSize = size + "px";
+        h.style.animationDuration = dur + "s";
+        h.style.animationDelay = delay + "s";
+        h.style.setProperty("--dx", dx);
+        h.style.setProperty("--rot", rot);
+
+        document.body.appendChild(h);
+        // remove after finish
+        setTimeout(() => h.remove(), (dur + delay) * 1000 + 200);
+      }
+    }
+
+    yesBtn.addEventListener("click", () => {
+      showMsg("YAYYY Monuuu! 💘 I can't wait for our Valentine’s! ❤️", "success");
+      spawnHearts(90);
+      noBtn.disabled = true;
+      yesBtn.disabled = true;
+    });
+
+    noBtn.addEventListener("click", () => {
+      showMsg("❗ Error 403: 'No' option is currently unavailable. Please select YES 😄", "error");
+      // Little shake animation feel by quickly nudging
+      noBtn.disabled = true;
+      noBtn.style.transform = "translateX(-6px)";
+      setTimeout(()=> noBtn.style.transform = "translateX(6px)", 80);
+      setTimeout(()=> noBtn.style.transform = "translateX(0)", 160);
+
+      setTimeout(() => {
+        noBtn.disabled = false;
+      }, 1500);
+    });
+  </script>
+</body>
+</html>
